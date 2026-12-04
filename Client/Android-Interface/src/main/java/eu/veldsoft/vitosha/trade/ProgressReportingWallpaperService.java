@@ -30,7 +30,7 @@ public class ProgressReportingWallpaperService extends WallpaperService {
     /**
      * Logger instance.
      */
-    private static final Logger LOGGER = Logger.getLogger(Thread.currentThread().getStackTrace()[0].getClassName());
+    private static final Logger LOGGER = Logger.getLogger(ProgressReportingWallpaperService.class.getName());
 
     /**
      * Pseudo-random number generator.

@@ -37,3 +37,115 @@ android {
 dependencies {
     implementation project(path: ':Forecasting-Engine', configuration: 'default')
 }
+
+tasks.register('run') {
+    group = 'android'
+    description = 'Builds, installs, and launches the debug APK in an Android emulator.'
+    dependsOn 'assembleDebug'
+
+    doLast {
+        def localProperties = new Properties()
+        def localPropertiesFile = rootProject.file('local.properties')
+        if (localPropertiesFile.isFile()) {
+            localPropertiesFile.withInputStream { localProperties.load(it) }
+        }
+        def sdkPath = localProperties.getProperty('sdk.dir') ?:
+            System.getenv('ANDROID_HOME') ?:
+            System.getenv('ANDROID_SDK_ROOT')
+        if (!sdkPath) {
+            throw new GradleException('Set sdk.dir in local.properties or configure ANDROID_HOME.')
+        }
+        def sdkDirectory = file(sdkPath)
+        def windows = System.getProperty('os.name').toLowerCase().contains('windows')
+        def executableSuffix = windows ? '.exe' : ''
+        def adb = new File(sdkDirectory, "platform-tools/adb${executableSuffix}")
+        def emulator = new File(sdkDirectory, "emulator/emulator${executableSuffix}")
+
+        if (!adb.isFile()) {
+            throw new GradleException("Android Debug Bridge was not found at ${adb}.")
+        }
+        if (!emulator.isFile()) {
+            throw new GradleException("Android Emulator was not found at ${emulator}.")
+        }
+
+        def runCommand = { List<String> command ->
+            def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+            def output = process.inputStream.getText('UTF-8')
+            def exitCode = process.waitFor()
+            if (exitCode != 0) {
+                throw new GradleException("Command failed (${exitCode}): ${command.join(' ')}\n${output}")
+            }
+            output
+        }
+        def emulatorDeviceLine = { String devicesOutput ->
+            devicesOutput.readLines().find { it ==~ /^emulator-\d+\s+device(\s+.*)?$/ }
+        }
+
+        def devicesOutput = runCommand([adb.absolutePath, 'devices'])
+        def deviceLine = emulatorDeviceLine(devicesOutput)
+        def serial = deviceLine ? deviceLine.split(/\s+/)[0] : null
+
+        if (!serial) {
+            def availableAvds = runCommand([emulator.absolutePath, '-list-avds'])
+                .readLines().collect { it.trim() }.findAll { !it.isEmpty() }
+            def requestedAvd = project.findProperty('androidAvd')?.toString()
+            def avdName = requestedAvd ?: (availableAvds ? availableAvds[0] : null)
+
+            if (!avdName) {
+                throw new GradleException('No Android Virtual Device is available to start.')
+            }
+            if (!availableAvds.contains(avdName)) {
+                throw new GradleException("Android Virtual Device '${avdName}' was not found.")
+            }
+
+            logger.lifecycle("Starting Android emulator '${avdName}'...")
+            new ProcessBuilder(emulator.absolutePath, '-avd', avdName)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
+
+            def deviceDeadline = System.currentTimeMillis() + 180_000
+            while (System.currentTimeMillis() < deviceDeadline && !serial) {
+                devicesOutput = runCommand([adb.absolutePath, 'devices'])
+                deviceLine = emulatorDeviceLine(devicesOutput)
+                serial = deviceLine ? deviceLine.split(/\s+/)[0] : null
+                if (!serial) {
+                    Thread.sleep(2_000)
+                }
+            }
+            if (!serial) {
+                throw new GradleException("Emulator '${avdName}' did not connect to ADB within 3 minutes.")
+            }
+        }
+
+        logger.lifecycle("Waiting for emulator ${serial} to finish booting...")
+        def bootDeadline = System.currentTimeMillis() + 180_000
+        def booted = false
+        while (System.currentTimeMillis() < bootDeadline && !booted) {
+            def state = runCommand([adb.absolutePath, '-s', serial, 'get-state']).trim()
+            if (state == 'device') {
+                booted = runCommand([adb.absolutePath, '-s', serial, 'shell', 'getprop', 'sys.boot_completed'])
+                    .trim() == '1'
+            }
+            if (!booted) {
+                Thread.sleep(2_000)
+            }
+        }
+        if (!booted) {
+            throw new GradleException("Emulator ${serial} did not finish booting within 3 minutes.")
+        }
+
+        def apk = layout.buildDirectory.file("outputs/apk/debug/${project.name}-debug.apk").get().asFile
+        if (!apk.isFile()) {
+            throw new GradleException("Debug APK was not found at ${apk}.")
+        }
+
+        logger.lifecycle("Installing ${apk.name} on ${serial}...")
+        logger.lifecycle(runCommand([adb.absolutePath, '-s', serial, 'install', '-r', apk.absolutePath]).trim())
+        logger.lifecycle("Launching ${android.defaultConfig.applicationId}...")
+        logger.lifecycle(runCommand([
+            adb.absolutePath, '-s', serial, 'shell', 'monkey',
+            '-p', android.defaultConfig.applicationId, '1'
+        ]).trim())
+    }
+}

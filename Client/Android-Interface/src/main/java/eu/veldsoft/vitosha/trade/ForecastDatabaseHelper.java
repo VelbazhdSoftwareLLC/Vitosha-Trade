@@ -17,56 +17,80 @@ class ForecastDatabaseHelper extends SQLiteOpenHelper {
      * Database integer version.
      */
     public static final int DATABASE_VERSION = 1;
+
     /**
      * Database file name.
      */
     public static final String DATABASE_NAME = "Forecast.db";
+
+    /**
+     * Drop series table SQL pattern.
+     */
+    static final String SQL_DELETE_SERIES =
+            "DROP TABLE IF EXISTS " + SeriesColumns.TABLE_NAME;
+
     /**
      * Drop rates table SQL pattern.
      */
     static final String SQL_DELETE_RATES = "DROP TABLE IF EXISTS "
             + RatesColumns.TABLE_NAME;
+
     /**
      * Drop rates table SQL pattern.
      */
     static final String SQL_DELETE_ANNS = "DROP TABLE IF EXISTS "
             + ANNsColumns.TABLE_NAME;
+
     /**
      * Logger instance.
      */
-    private static final Logger LOGGER = Logger.getLogger(Thread.currentThread().getStackTrace()[0].getClassName());
+    private static final Logger LOGGER = Logger.getLogger(ForecastDatabaseHelper.class.getName());
+
     /**
-     * Create rates table SQL patter.
+     * Create series table SQL pattern.
+     */
+    private static final String SQL_CREATE_SERIES = "CREATE TABLE "
+            + SeriesColumns.TABLE_NAME + " ("
+            + SeriesColumns.COLUMN_NAME_SYMBOL + " TEXT NOT NULL, "
+            + SeriesColumns.COLUMN_NAME_PERIOD + " INTEGER NOT NULL, "
+            + "PRIMARY KEY ("
+            + SeriesColumns.COLUMN_NAME_SYMBOL + ", "
+            + SeriesColumns.COLUMN_NAME_PERIOD + "))";
+
+    /**
+     * Create rates table SQL pattern.
      */
     private static final String SQL_CREATE_RATES = "CREATE TABLE "
-            + RatesColumns.TABLE_NAME + " (" + RatesColumns._ID
-            + " INTEGER NOT NULL," + RatesColumns.COLUMN_NAME_SYMBOL
-            + " TEXT, " + RatesColumns.COLUMN_NAME_PERIOD
-            + " INTEGER, " + RatesColumns.COLUMN_NAME_TIME + " TEXT, "
+            + RatesColumns.TABLE_NAME + " ("
+            + RatesColumns._ID + " INTEGER PRIMARY KEY,"
+            + RatesColumns.COLUMN_NAME_SYMBOL + " TEXT, "
+            + RatesColumns.COLUMN_NAME_PERIOD + " INTEGER, "
+            + RatesColumns.COLUMN_NAME_TIME + " TEXT, "
             + RatesColumns.COLUMN_NAME_OPEN + " TEXT, "
             + RatesColumns.COLUMN_NAME_LOW + " TEXT, "
             + RatesColumns.COLUMN_NAME_HIGH + " TEXT, "
             + RatesColumns.COLUMN_NAME_CLOSE + " TEXT, "
-            + RatesColumns.COLUMN_NAME_VOLUME + " TEXT PRIMARY KEY ("
+            + RatesColumns.COLUMN_NAME_VOLUME + " TEXT, FOREIGN KEY ("
             + RatesColumns.COLUMN_NAME_SYMBOL + ", "
-            + RatesColumns.COLUMN_NAME_PERIOD + "))";
+            + RatesColumns.COLUMN_NAME_PERIOD + ") REFERENCES "
+            + SeriesColumns.TABLE_NAME + "(" + SeriesColumns.COLUMN_NAME_SYMBOL
+            + ", " + SeriesColumns.COLUMN_NAME_PERIOD + "))";
 
     /**
-     * Create ANNs table SQL patter.
+     * Create ANNs table SQL pattern.
      */
     private static final String SQL_CREATE_ANNS = "CREATE TABLE "
-            + ANNsColumns.TABLE_NAME + " (" + ANNsColumns._ID
-            + " INTEGER PRIMARY KEY," + ANNsColumns.COLUMN_NAME_SYMBOL
-            + " TEXT, " + ANNsColumns.COLUMN_NAME_PERIOD
-            + " INTEGER, " + ANNsColumns.COLUMN_NAME_NEURONS + " TEXT, "
-            + ANNsColumns.COLUMN_NAME_ACTIVITIES
-            + " TEXT, " + ANNsColumns.COLUMN_NAME_WEIGHTS
-            + " TEXT, FOREIGN KEY (" + ANNsColumns.COLUMN_NAME_SYMBOL
-            + ") REFERENCES " + RatesColumns.TABLE_NAME
-            + "(" + RatesColumns.COLUMN_NAME_SYMBOL + "), FOREIGN KEY ("
+            + ANNsColumns.TABLE_NAME + " ("
+            + ANNsColumns._ID + " INTEGER PRIMARY KEY,"
+            + ANNsColumns.COLUMN_NAME_SYMBOL + " TEXT, "
+            + ANNsColumns.COLUMN_NAME_PERIOD + " INTEGER, "
+            + ANNsColumns.COLUMN_NAME_NEURONS + " TEXT, "
+            + ANNsColumns.COLUMN_NAME_ACTIVITIES + " TEXT, "
+            + ANNsColumns.COLUMN_NAME_WEIGHTS + " TEXT, FOREIGN KEY ("
+            + ANNsColumns.COLUMN_NAME_SYMBOL + ", "
             + ANNsColumns.COLUMN_NAME_PERIOD + ") REFERENCES "
-            + RatesColumns.TABLE_NAME + "("
-            + RatesColumns.COLUMN_NAME_PERIOD + "))";
+            + SeriesColumns.TABLE_NAME + "(" + SeriesColumns.COLUMN_NAME_SYMBOL
+            + ", " + SeriesColumns.COLUMN_NAME_PERIOD + "))";
 
     /**
      * Constructor.
@@ -82,6 +106,7 @@ class ForecastDatabaseHelper extends SQLiteOpenHelper {
      */
     @Override
     public void onCreate(SQLiteDatabase db) {
+        db.execSQL(SQL_CREATE_SERIES);
         db.execSQL(SQL_CREATE_RATES);
         db.execSQL(SQL_CREATE_ANNS);
     }
@@ -93,7 +118,19 @@ class ForecastDatabaseHelper extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL(SQL_DELETE_ANNS);
         db.execSQL(SQL_DELETE_RATES);
+        db.execSQL(SQL_DELETE_SERIES);
         onCreate(db);
+    }
+
+    /**
+     * Series table columns description class.
+     *
+     * @author Todor Balabanov
+     */
+    public static abstract class SeriesColumns {
+        public static final String TABLE_NAME = "series";
+        public static final String COLUMN_NAME_SYMBOL = "symbol";
+        public static final String COLUMN_NAME_PERIOD = "period";
     }
 
     /**

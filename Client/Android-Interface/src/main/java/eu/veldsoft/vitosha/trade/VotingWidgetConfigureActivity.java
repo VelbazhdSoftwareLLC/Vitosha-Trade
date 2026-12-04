@@ -20,7 +20,7 @@ public class VotingWidgetConfigureActivity extends Activity {
     /**
      * Logger instance.
      */
-    private static final Logger LOGGER = Logger.getLogger(Thread.currentThread().getStackTrace()[0].getClassName());
+    private static final Logger LOGGER = Logger.getLogger(VotingWidgetConfigureActivity.class.getName());
 
     /**
      * Default remote server URL.

@@ -19,7 +19,7 @@ public class ProgressReportingWallpaperConfigureActivity extends PreferenceActiv
     /**
      * Logger instance.
      */
-    private static final Logger LOGGER = Logger.getLogger(Thread.currentThread().getStackTrace()[0].getClassName());
+    private static final Logger LOGGER = Logger.getLogger(ProgressReportingWallpaperConfigureActivity.class.getName());
 
     /**
      * {@inheritDoc}
