@@ -4,8 +4,6 @@ import org.encog.mathutil.BoundMath;
 
 /**
  * The alternative first derivative.
- *
- * @author Todor Balabanov
  */
 public class ActivationFadingSin2 implements ActivationFunction {
 

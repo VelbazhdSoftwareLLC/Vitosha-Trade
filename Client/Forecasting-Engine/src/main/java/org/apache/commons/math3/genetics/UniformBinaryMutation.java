@@ -10,8 +10,6 @@ import java.util.logging.Logger;
 
 /**
  * Uniform random bits mutation applied over vector of double values.
- *
- * @author Todor Balabanov
  */
 public class UniformBinaryMutation implements MutationPolicy {
     /**

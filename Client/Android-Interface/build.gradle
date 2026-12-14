@@ -36,6 +36,7 @@ android {
 
 dependencies {
     implementation project(path: ':Forecasting-Engine', configuration: 'default')
+    implementation 'androidx.preference:preference:1.2.1'
 }
 
 tasks.register('run') {

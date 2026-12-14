@@ -13,8 +13,6 @@ import java.util.logging.Logger;
 
 /**
  * ANN error minimization problem.
- *
- * @author Todor Balabanov
  */
 public class AnnErrorMinimizationProblem extends AbstractProblem {
     /**

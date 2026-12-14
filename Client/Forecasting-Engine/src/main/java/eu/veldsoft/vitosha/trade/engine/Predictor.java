@@ -37,8 +37,6 @@ import eu.veldsoft.vitosha.trade.dummy.InputData;
 
 /**
  * Forecasting engine main class.
- *
- * @author Todor Balabanov
  */
 public class Predictor {
     /**

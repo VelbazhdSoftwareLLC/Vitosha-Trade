@@ -13,8 +13,6 @@ import java.util.logging.Logger;
 
 /**
  * Voting widget preference activity.
- *
- * @author Todor Balabanov
  */
 public class VotingWidgetConfigureActivity extends Activity {
     /**

@@ -2,8 +2,6 @@ package eu.veldsoft.vitosha.trade.communication;
 
 /**
  * Numeric constants for neurons type.
- *
- * @author Todor Balabanov
  */
 public enum NeuronType {
 

@@ -23,8 +23,6 @@ import io.jenetics.util.DoubleRange;
 
 /**
  * Jenetics Framework based optimizer.
- *
- * @author Todor Balabanov
  */
 public class JeneticsOptimizer implements Optimizer {
     /**

@@ -2,8 +2,6 @@ package eu.veldsoft.vitosha.trade.communication;
 
 /**
  * Time series fixed time periods.
- *
- * @author Todor Balabanov
  */
 public enum TimePeriod {
 

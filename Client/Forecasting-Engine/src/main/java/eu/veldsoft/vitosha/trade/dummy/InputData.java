@@ -2,8 +2,6 @@ package eu.veldsoft.vitosha.trade.dummy;
 
 /**
  * It is used for system input global space.
- *
- * @author Todor Balabanov
  */
 public class InputData {
     // TODO Better object-oriented design should be used.

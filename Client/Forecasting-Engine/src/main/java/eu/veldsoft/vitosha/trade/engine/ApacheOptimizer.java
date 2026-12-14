@@ -18,8 +18,6 @@ import java.util.logging.Logger;
 
 /**
  * Apache Common Math Genetic Algorithms based optimizer.
- *
- * @author Todor Balabanov
  */
 public class ApacheOptimizer implements Optimizer {
     /**

@@ -11,8 +11,6 @@ import eu.veldsoft.vitosha.trade.dummy.InputData;
 
 /**
  * User voting widget.
- *
- * @author Todor Balabanov
  */
 public class VotingWidget extends AppWidgetProvider {
     /**

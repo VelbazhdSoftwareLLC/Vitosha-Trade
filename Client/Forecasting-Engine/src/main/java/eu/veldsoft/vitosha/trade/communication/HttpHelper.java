@@ -21,8 +21,6 @@ import eu.veldsoft.vitosha.trade.dummy.InputData;
 
 /**
  * It is used for HTTP communication with the remote server.
- *
- * @author Todor Balabanov
  */
 public class HttpHelper {
     /**

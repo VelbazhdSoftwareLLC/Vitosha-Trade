@@ -33,8 +33,6 @@ import java.util.logging.Logger;
 
 /**
  * MOEA Framework based optimizer.
- *
- * @author Todor Balabanov
  */
 public class MoeaOptimizer implements Optimizer {
     /**

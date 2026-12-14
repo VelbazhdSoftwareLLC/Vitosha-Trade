@@ -4,8 +4,6 @@ import org.encog.mathutil.BoundMath;
 
 /**
  * Exponent regulated sin activation function.
- *
- * @author Todor Balabanov
  */
 public class ActivationExponentRegulatedSin implements ActivationFunction {
     /**

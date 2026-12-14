@@ -12,8 +12,6 @@ import java.util.logging.Logger;
 
 /**
  * Options screen.
- *
- * @author Todor Balabanov
  */
 public class ProgressReportingWallpaperConfigureActivity extends PreferenceActivity {
     /**

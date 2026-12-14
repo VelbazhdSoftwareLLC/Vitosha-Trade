@@ -9,8 +9,6 @@ import java.util.logging.Logger;
 /**
  * Chromosome with double values of the weights from the artificial neural
  * network.
- *
- * @author Todor Balabanov
  */
 public class WeightsChromosome extends AbstractListChromosome<Double> {
     /**

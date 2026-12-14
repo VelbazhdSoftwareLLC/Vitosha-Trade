@@ -9,8 +9,6 @@ import java.util.logging.Logger;
 
 /**
  * Database helper class.
- *
- * @author Todor Balabanov
  */
 class ForecastDatabaseHelper extends SQLiteOpenHelper {
     /**
@@ -124,8 +122,6 @@ class ForecastDatabaseHelper extends SQLiteOpenHelper {
 
     /**
      * Series table columns description class.
-     *
-     * @author Todor Balabanov
      */
     public static abstract class SeriesColumns {
         public static final String TABLE_NAME = "series";
@@ -135,8 +131,6 @@ class ForecastDatabaseHelper extends SQLiteOpenHelper {
 
     /**
      * Rates table columns description class.
-     *
-     * @author Todor Balabanov
      */
     public static abstract class RatesColumns implements BaseColumns {
         public static final String TABLE_NAME = "rates";
@@ -152,8 +146,6 @@ class ForecastDatabaseHelper extends SQLiteOpenHelper {
 
     /**
      * ANN table columns description class.
-     *
-     * @author Todor Balabanov
      */
     public static abstract class ANNsColumns implements BaseColumns {
         public static final String TABLE_NAME = "anns";

@@ -4,8 +4,6 @@ import java.util.List;
 
 /**
  * Optimizer interface.
- *
- * @author Todor Balabanov
  */
 public interface Optimizer {
     /**

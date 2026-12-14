@@ -8,7 +8,8 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.os.Handler;
-import android.preference.PreferenceManager;
+import android.os.Looper;
+import androidx.preference.PreferenceManager;
 import android.service.wallpaper.WallpaperService;
 import android.view.SurfaceHolder;
 
@@ -23,8 +24,6 @@ import eu.veldsoft.vitosha.trade.engine.Predictor;
 
 /**
  * Background calculation unit.
- *
- * @author Todor Balabanov
  */
 public class ProgressReportingWallpaperService extends WallpaperService {
     /**
@@ -74,31 +73,6 @@ public class ProgressReportingWallpaperService extends WallpaperService {
             Color.argb(95, 255, 255, 255);
 
     /**
-     * Time delay between neural network trainings.
-     */
-    private static long delay = 0;
-
-    /**
-     * Visible surface width.
-     */
-    private static int screenWidth = 0;
-
-    /**
-     * Visible surface height.
-     */
-    private static int screenHeight = 0;
-
-    /**
-     * Wallpaper visibility flag.
-     */
-    private static boolean visible = false;
-
-    /**
-     * List of information panels rectangles information.
-     */
-    private static Rect[] panels = {new Rect(), new Rect(), new Rect()};
-
-    /**
      * Forecasting object.
      */
     private static Predictor predictor = new Predictor();
@@ -129,7 +103,8 @@ public class ProgressReportingWallpaperService extends WallpaperService {
     public void onCreate() {
         super.onCreate();
 
-        initialize();
+        /* The UI thread should not be blocked. */
+        new Thread(() -> initialize());
     }
 
     /**
@@ -142,15 +117,13 @@ public class ProgressReportingWallpaperService extends WallpaperService {
 
     /**
      * Wallpaper engine class.
-     *
-     * @author Todor Balabanov
      */
     private class WallpaperEngine extends Engine {
 
         /**
          * Thread handler.
          */
-        private final Handler handler = new Handler();
+        private final Handler handler = new Handler(Looper.getMainLooper());
 
         /**
          * Paint object.
@@ -170,11 +143,35 @@ public class ProgressReportingWallpaperService extends WallpaperService {
         };
 
         /**
+         * Time delay between neural network trainings.
+         */
+        private long delay = 0;
+
+        /**
+         * Visible surface width.
+         */
+        private int screenWidth = 0;
+
+        /**
+         * Visible surface height.
+         */
+        private int screenHeight = 0;
+
+        /**
+         * Wallpaper visibility flag.
+         */
+        private boolean visible = false;
+
+        /**
+         * List of information panels rectangles information.
+         */
+        private Rect[] panels = {new Rect(), new Rect(), new Rect()};
+
+        /**
          * Constructor without parameters.
          */
         public WallpaperEngine() {
             super();
-            handler.post(trainer);
         }
 
         /**
@@ -224,8 +221,8 @@ public class ProgressReportingWallpaperService extends WallpaperService {
             /*
              * Select random top-left corner for image clip.
              */
-            int left = PRNG.nextInt(image.getWidth() - screenWidth);
-            int top = PRNG.nextInt(image.getHeight() - screenHeight);
+            int left = PRNG.nextInt(Math.max(1,image.getWidth() - screenWidth));
+            int top = PRNG.nextInt(Math.max(1,image.getHeight() - screenHeight));
 
             /*
              * Clip part of the image.
@@ -233,8 +230,8 @@ public class ProgressReportingWallpaperService extends WallpaperService {
             canvas.drawBitmap(image, new Rect(left, top,
                             left + screenWidth - 1,
                             top + screenHeight - 1),
-                    new Rect(0, 0, screenWidth - 1,
-                            screenHeight - 1), null);
+                    new Rect(0, 0, screenWidth,
+                            screenHeight), null);
         }
 
         /**
@@ -309,7 +306,7 @@ public class ProgressReportingWallpaperService extends WallpaperService {
          */
         @Override
         public void onVisibilityChanged(boolean visible) {
-            ProgressReportingWallpaperService.visible = visible;
+            this.visible = visible;
 
             /*
              * Do calculations only if the wallpaper is visible.
@@ -327,7 +324,7 @@ public class ProgressReportingWallpaperService extends WallpaperService {
         @Override
         public void onSurfaceDestroyed(SurfaceHolder holder) {
             super.onSurfaceDestroyed(holder);
-            ProgressReportingWallpaperService.visible = false;
+            visible = false;
             handler.removeCallbacks(trainer);
         }
 
@@ -349,7 +346,7 @@ public class ProgressReportingWallpaperService extends WallpaperService {
             int panelsSideSize = Integer.parseInt(
                     preferences.getString("sizing", "100"));
 
-            switch (preferences.getString("positioning", "0 0")) {
+            switch (preferences.getString("positioning", "cc")) {
                 case "lt":
                     panels[0].left = GAP_BETWEEN_PANELS;
                     panels[0].top = GAP_BETWEEN_PANELS;
